@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Search, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FileSpreadsheet, Filter, CheckCircle2 } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FileSpreadsheet, Filter, Info } from 'lucide-react';
+import HexagramModal from './HexagramModal';
 
 const PAGE_SIZE = 50; // Tối đa 50 số 1 trang theo đúng yêu cầu bài toán
 
@@ -8,6 +9,7 @@ export default function ResultTable({ results, onExportExcel }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMenh, setFilterMenh] = useState('ALL');
   const [filterCatHung, setFilterCatHung] = useState('ALL');
+  const [selectedQueItem, setSelectedQueItem] = useState(null);
 
   // Lọc dữ liệu theo tìm kiếm & bộ lọc
   const filteredResults = useMemo(() => {
@@ -106,7 +108,7 @@ export default function ResultTable({ results, onExportExcel }) {
           {/* Nút Xuất Excel */}
           <button
             onClick={onExportExcel}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>Xuất Excel</span>
@@ -130,7 +132,8 @@ export default function ResultTable({ results, onExportExcel }) {
                   MỆNH<br />SIM
                 </th>
                 <th className="px-4 py-3.5 border-r border-[#005000] min-w-[260px] leading-snug">
-                  TÊN QUẺ
+                  TÊN QUẺ<br />
+                  <span className="text-[10px] text-amber-200 font-normal tracking-normal">(Nhấn để xem chi tiết)</span>
                 </th>
                 <th className="px-4 py-3.5 border-r border-[#005000] min-w-[140px] leading-snug">
                   CÁT -<br />HUNG QUẺ
@@ -165,9 +168,16 @@ export default function ResultTable({ results, onExportExcel }) {
                       {item.menhText}
                     </td>
 
-                    {/* Col 3: Tên Quẻ, light yellow bg #FFFFDC */}
-                    <td className="px-4 py-2.5 bg-[#FFFFDC] text-slate-900 border-r border-[#008000] text-sm font-medium">
-                      {item.queText}
+                    {/* Col 3: Tên Quẻ, light yellow bg #FFFFDC - Clickable to view details */}
+                    <td className="px-3 py-2 bg-[#FFFFDC] text-slate-900 border-r border-[#008000] text-sm font-medium">
+                      <button
+                        onClick={() => setSelectedQueItem(item)}
+                        className="group inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-amber-200/90 text-slate-900 font-bold transition-all focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer shadow-xs"
+                        title="Nhấn để xem chi tiết ý nghĩa quẻ này"
+                      >
+                        <span className="group-hover:underline underline-offset-2 text-slate-900">{item.queText}</span>
+                        <Info className="w-3.5 h-3.5 text-amber-800 opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all shrink-0" />
+                      </button>
                     </td>
 
                     {/* Col 4: Cát - Hung Quẻ */}
@@ -259,6 +269,15 @@ export default function ResultTable({ results, onExportExcel }) {
 
       </div>
 
+      {/* Modal Chi tiết Quẻ khi người dùng nhấn vào Tên Quẻ */}
+      {selectedQueItem && (
+        <HexagramModal
+          item={selectedQueItem}
+          onClose={() => setSelectedQueItem(null)}
+        />
+      )}
+
     </div>
   );
 }
+
